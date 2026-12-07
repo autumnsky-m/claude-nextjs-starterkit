@@ -1,9 +1,9 @@
 "use client"
 
-import { Rocket } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { LogoMark } from "@/components/common/logo"
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar"
 import { sidebarNav } from "@/config/nav"
 import { siteConfig } from "@/config/site"
+import { isActivePath } from "@/lib/utils"
 
 import { UserNav } from "./user-nav"
 
@@ -42,9 +43,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             {/* 접힘 모드에서는 아이콘만 보이고 사이트명은 자동으로 잘림 */}
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Rocket className="size-4" />
-              </span>
+              <LogoMark className="size-8 rounded-lg" />
               <span className="truncate font-semibold">{siteConfig.name}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -60,7 +59,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      isActive={pathname === item.href}
+                      // 하위 페이지(예: /settings/profile)에서도 메뉴 강조 유지
+                      isActive={isActivePath(pathname, item.href)}
                       tooltip={item.title}
                       render={<Link href={item.href} />}
                       onClick={() => setOpenMobile(false)}

@@ -1,5 +1,6 @@
 "use client"
 
+import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Fragment } from "react"
@@ -33,7 +34,9 @@ export function AppHeader() {
             <BreadcrumbLink render={<Link href="/" />}>홈</BreadcrumbLink>
           </BreadcrumbItem>
           {segments.map((segment, index) => {
-            const href = `/${segments.slice(0, index + 1).join("/")}`
+            // 현재 주소를 잘라 만든 동적 문자열이라 타입 검사 대상이 아니므로 Route로 지정
+            // (중간 경로에 page.tsx가 없으면 해당 브레드크럼 링크는 404가 됩니다)
+            const href = `/${segments.slice(0, index + 1).join("/")}` as Route
             const label = routeLabels[segment] ?? decodeURIComponent(segment)
             const isLast = index === segments.length - 1
 

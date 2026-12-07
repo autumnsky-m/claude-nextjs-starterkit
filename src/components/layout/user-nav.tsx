@@ -1,6 +1,7 @@
 "use client"
 
-import { ChevronsUpDown, LogOut, Settings, User } from "lucide-react"
+import { ChevronsUpDown, LogOut, Settings } from "lucide-react"
+import type { Route } from "next"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
@@ -23,13 +24,13 @@ const user = {
   avatar: "",
 }
 
-/** 사이드바 하단 사용자 메뉴 (프로필 / 설정 / 로그아웃) */
+/** 사이드바 하단 사용자 메뉴 (설정 / 로그아웃) */
 export function UserNav() {
   const router = useRouter()
   const { isMobile, setOpenMobile } = useSidebar()
 
   /** 페이지 이동 + 모바일 서랍 닫기 (레이아웃이 유지돼 서랍이 열린 채로 남는 것 방지) */
-  function navigate(href: string) {
+  function navigate(href: Route) {
     setOpenMobile(false)
     router.push(href)
   }
@@ -66,10 +67,6 @@ export function UserNav() {
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>내 계정</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => navigate("/settings")}>
-            <User />
-            프로필
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => navigate("/settings")}>
             <Settings />
             설정

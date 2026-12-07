@@ -16,7 +16,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { siteConfig } from "@/config/site"
-import { cn } from "@/lib/utils"
+import { cn, isActivePath } from "@/lib/utils"
 
 /** 모바일 햄버거 메뉴 — Sheet(서랍) 형태, md 미만에서만 표시 */
 export function MobileNav() {
@@ -47,10 +47,7 @@ export function MobileNav() {
         </SheetHeader>
         <nav className="flex flex-col gap-1 px-4">
           {[...siteConfig.mainNav, ...siteConfig.footerNav].map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href)
+            const isActive = isActivePath(pathname, item.href)
 
             return (
               <Link

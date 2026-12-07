@@ -25,9 +25,12 @@
 
 ## 시작하기
 
+Node.js `22.12` 이상(또는 `24` 이상)이 필요합니다.
+
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # 환경 변수 파일 만들기
+npm run dev                  # http://localhost:3000
 ```
 
 | 명령어 | 설명 |
@@ -36,9 +39,21 @@ npm run dev        # http://localhost:3000
 | `npm run build` | 프로덕션 빌드 |
 | `npm run start` | 빌드 결과 실행 |
 | `npm run lint` | ESLint 검사 |
-| `npx tsc --noEmit` | 타입 검사 |
+| `npm run typecheck` | 타입 검사 (페이지 주소 타입 생성 포함) |
+| `npm run test` / `npm run test:run` | 단위 테스트 (변경 감시 / 1회 실행) |
+| `npm run format` / `npm run format:check` | 코드 포맷 적용 / 검사 (Prettier + Tailwind 클래스 정렬) |
 
-배포 시 환경 변수 `NEXT_PUBLIC_SITE_URL`에 실제 주소를 넣으면 메타데이터·sitemap·robots에 반영됩니다.
+### 환경 변수
+
+`.env.example`에 필요한 값과 설명이 있습니다. 배포 시에는 호스팅 서비스의 환경 변수 설정에 같은 값을 넣으세요.
+
+| 변수 | 설명 |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | 배포 주소. 메타데이터(OG) · sitemap · robots의 기준이 됩니다. **비워 두면 `localhost:3000`으로 나가므로 배포 전 꼭 설정하세요.** |
+
+### 기본 보안 설정
+
+`next.config.ts`에서 모든 응답에 기본 보안 헤더(`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`)를 붙이고 `X-Powered-By` 헤더를 숨깁니다. 다른 사이트에 iframe으로 넣어야 하거나 카메라·위치 기능이 필요하면 해당 값을 수정하세요.
 
 ## 포함된 페이지
 
@@ -49,7 +64,7 @@ npm run dev        # http://localhost:3000
 | `/dashboard` | 대시보드 | 지표 카드 + 주문 데이터 테이블 (정렬 · 검색 · 페이지 나누기) |
 | `/settings` | 대시보드 | 설정 폼 (입력 · 선택 · 라디오 · 스위치 · 삭제 확인창) |
 | `/login`, `/signup` | 인증 | 로그인 · 회원가입 폼 (zod 검증) |
-| 그 외 | — | `loading` · `error` · `not-found`, `robots.txt`, `sitemap.xml` |
+| 그 외 | — | `loading` · `error` · `global-error` · `not-found`, `robots.txt`, `sitemap.xml` |
 
 > 로그인·회원가입은 화면과 검증까지만 구현되어 있습니다. 코드의 `TODO` 위치에 실제 인증 서비스(Auth.js, Supabase Auth, Clerk 등)를 연결하세요.
 
@@ -60,7 +75,7 @@ src/
 ├─ app/
 │  ├─ layout.tsx               # 루트: 폰트 · SEO 메타데이터 · Providers
 │  ├─ globals.css              # 테마 색상 변수 (:root = 라이트, .dark = 다크)
-│  ├─ loading.tsx / error.tsx / not-found.tsx
+│  ├─ loading.tsx / error.tsx / global-error.tsx / not-found.tsx
 │  ├─ robots.ts / sitemap.ts
 │  ├─ (marketing)/             # 헤더 + 푸터 레이아웃
 │  ├─ (dashboard)/             # 사이드바 + 상단 바 레이아웃
@@ -78,8 +93,8 @@ src/
 │  └─ breakpoints.ts           # 반응형 기준값
 ├─ hooks/use-mobile.ts         # 모바일 여부 (react-responsive 기반)
 └─ lib/
-   ├─ utils.ts                 # cn() 클래스 병합
-   ├─ format.ts                # 날짜 · 통화 · 숫자 포맷
+   ├─ utils.ts                 # cn() 클래스 병합 · isActivePath() 메뉴 활성 판정
+   ├─ format.ts                # 날짜 · 통화 · 숫자 포맷 (format.test.ts = 테스트 예시)
    ├─ validations/             # zod 스키마
    └─ mock/                    # 예제 데이터 (실제 API로 교체)
 ```
@@ -152,6 +167,19 @@ export default function ReportsPage() {
 
 그다음 메뉴에 노출하려면 `src/config/nav.ts`(사이드바) 또는 `src/config/site.ts`(상단 메뉴)에 항목을 추가합니다. 공개 페이지라면 `src/app/sitemap.ts`에도 경로를 추가하세요.
 
+> **주소 오타는 타입 검사가 잡아 줍니다.** `typedRoutes`가 켜져 있어 `<Link href>`, `router.push()`, 메뉴 설정의 `href`에 없는 페이지 주소를 쓰면 `npm run typecheck`에서 오류가 납니다. 새 페이지를 만든 직후 타입 오류가 나면 `npm run dev`를 실행하거나 `npm run typecheck`를 다시 실행해 주소 목록을 갱신하세요.
+
+### 테스트 추가
+
+테스트 대상 파일 옆에 `*.test.ts` 파일을 만듭니다. 예시: `src/lib/format.test.ts`, `src/lib/validations/auth.test.ts`
+
+```bash
+npm run test                            # 저장할 때마다 자동 실행
+npx vitest run src/lib/format.test.ts   # 파일 하나만 1회 실행
+```
+
+현재는 순수 함수·zod 스키마용(`node` 환경) 설정입니다. 컴포넌트 화면 테스트가 필요해지면 `vitest.config.mts`의 주석을 참고하세요.
+
 ### shadcn 컴포넌트 추가
 
 ```bash
@@ -212,7 +240,9 @@ toast.success("저장했습니다.")
 
 ## 참고 사항
 
-- **Next.js 16 변경점:** `error.tsx`의 props는 `{ error, retry }`입니다. `LayoutProps<"/">`, `PageProps<"/x">`는 import 없이 쓰는 전역 타입입니다.
+- **Next.js 16 변경점:** `error.tsx`·`global-error.tsx`의 props는 `{ error, retry }`입니다. `LayoutProps<"/">`, `PageProps<"/x">`는 import 없이 쓰는 전역 타입입니다.
+- **오류 화면 2단계:** 일반 페이지 오류는 `error.tsx`, 루트 레이아웃까지 실패하면 `global-error.tsx`가 표시됩니다. `global-error`는 루트 레이아웃과 테마 프로바이더를 대신하므로 항상 라이트 테마로 표시됩니다.
+- **줄바꿈:** `.gitattributes`로 모든 텍스트 파일을 LF로 통일합니다. Windows에서도 `npm run format:check` 결과가 같습니다.
 - **TanStack Table v9:** 사용할 기능을 `tableFeatures({...})`로 명시적으로 등록합니다. 예제: `src/components/sections/dashboard/data-table-columns.tsx`
 - **날짜와 hydration:** 날짜만 필요한 값은 `"2026-12-07"` 형태 문자열로 두고 `lib/format.ts`의 `formatDate`로 표시하세요. 서버와 브라우저의 시간대가 달라도 같은 날짜가 나옵니다.
 - **대시보드 레이아웃**은 사이드바 열림 상태를 쿠키에서 읽기 때문에 요청 시 렌더링(동적)됩니다.

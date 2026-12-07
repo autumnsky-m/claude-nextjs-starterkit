@@ -11,24 +11,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `npm run dev` | 개발 서버 (http://localhost:3000, Turbopack) |
 | `npm run build` | 프로덕션 빌드 |
 | `npm run lint` | ESLint (flat config, `eslint-config-next` core-web-vitals + typescript) |
-| `npx tsc --noEmit` | 타입 검사 |
+| `npm run typecheck` | `next typegen && tsc --noEmit` — 경로 타입 생성 후 타입 검사 |
+| `npm run test:run` | Vitest 1회 실행 (`npm run test`는 감시 모드) |
+| `npx vitest run src/lib/format.test.ts` | 테스트 파일 하나만 실행 (`-t "이름"`으로 케이스 지정) |
+| `npm run format` / `format:check` | Prettier 적용 / 검사 |
 | `npx shadcn@latest add <name>` | shadcn 컴포넌트 추가 → `src/components/ui/` |
 
-테스트 러너는 없습니다. 변경 검증은 `lint` + `tsc --noEmit` + `build`로 하고, 화면 동작은 프로젝트에 설정된 Playwright MCP(`.mcp.json`)로 확인합니다.
+변경 검증 순서: `typecheck` → `lint` → `format:check` → `test:run` → `build`. 화면 동작은 Playwright MCP(`.mcp.json`)로 확인합니다.
+
+- 테스트: Vitest, `node` 환경, 대상 옆에 `*.test.ts`(`vitest.config.mts`의 `include: src/**/*.test.{ts,tsx}`). 컴포넌트 렌더링 테스트 도구(jsdom·Testing Library)는 아직 없습니다.
+- 포맷: 세미콜론 없음, 큰따옴표, `trailingComma: es5`. `prettier-plugin-tailwindcss`가 `className`과 `cn()`·`cva()` 안의 클래스를 정렬합니다. 마크다운은 포맷 대상에서 제외. 줄바꿈은 `.gitattributes`로 LF 고정.
+- 환경 변수는 `.env.example`에 설명과 함께 추가합니다(`.gitignore`가 이 파일만 예외로 허용).
 
 ## 버전 주의 (학습 데이터와 다름)
 
 - **Next.js 16.5 / React 19.3**: 코드 작성 전 `node_modules/next/dist/docs/`의 해당 가이드를 먼저 읽습니다.
-  - `error.tsx`의 props는 `{ error, retry }` (예전 `reset` 아님).
+  - `error.tsx`·`global-error.tsx`의 props는 `{ error, retry }` (예전 `reset` 아님).
   - `LayoutProps<"/">`, `PageProps<"/x">`는 import 없이 쓰는 전역 타입입니다.
   - `reactCompiler: true` — `useMemo`/`useCallback` 수동 메모이제이션은 보통 불필요합니다.
+  - `typedRoutes: true` — `<Link href>`·`router.push()`는 실제 페이지 주소만 허용합니다. 주소를 담는 타입은 `string` 대신 `import type { Route } from "next"`를 쓰고, 동적으로 조합한 문자열만 `as Route`로 지정합니다. 새 페이지를 만든 직후 타입 오류가 나면 `npm run typecheck`(typegen 포함)를 다시 실행합니다.
+  - 보안 헤더·`poweredByHeader: false`는 `next.config.ts`에서 관리합니다.
 - **Tailwind CSS 4**: `tailwind.config` · PostCSS 설정이 없습니다. `next.config.ts`의 Turbopack 규칙(`@tailwindcss/turbopack` 로더)으로 CSS를 처리하고, 테마는 `src/app/globals.css`의 `@theme inline` + `:root`(라이트) / `.dark`(다크) 변수로 관리합니다.
 - **shadcn/ui `base-nova` 스타일 (Radix가 아닌 Base UI 기반)**:
   - `asChild` 대신 `render` prop: `<DialogTrigger render={<Button variant="outline" />}>열기</DialogTrigger>`
   - 버튼 모양 링크는 Button으로 감싸지 말고 `<Link className={buttonVariants({ variant: "outline" })}>`로 스타일만 입힙니다.
 - **TanStack Table v9**: 사용할 기능을 `tableFeatures({...})`로 명시 등록하고, 이 객체는 컴포넌트 밖에 둬 참조를 고정합니다. 예제: `src/components/sections/dashboard/data-table-columns.tsx`
 - **zod 4** + `@hookform/resolvers`. 폼은 `Controller` + `Field`/`FieldLabel`/`FieldError` 조합으로 만듭니다. 예제: `src/components/forms/login-form.tsx`
-- `cn()`은 직접 구현이 아니라 `cn` 패키지를 재수출한 것입니다 (`src/lib/utils.ts`).
+- `cn()`은 직접 구현이 아니라 `cn` 패키지를 재수출한 것입니다 (`src/lib/utils.ts`). 메뉴 활성 판정은 같은 파일의 `isActivePath(pathname, href)`를 씁니다(하위 경로 포함).
 
 ## 아키텍처
 
@@ -40,7 +49,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `(dashboard)` — 사이드바 + 상단 바 (`/dashboard`, `/settings`). 레이아웃이 `cookies()`로 `sidebar_state` 쿠키를 읽으므로 **동적 렌더링**됩니다.
 - `(auth)` — 화면 중앙 카드 (`/login`, `/signup`)
 
-루트 `layout.tsx`가 SEO 메타데이터(`title.template = "%s | 사이트명"`)와 `Providers`(next-themes → Tooltip → sonner `Toaster`)를 감쌉니다. 새 전역 프로바이더는 `src/components/providers/providers.tsx`에 추가합니다.
+루트 `layout.tsx`가 SEO 메타데이터(`title.template = "%s | 사이트명"`)와 `Providers`(next-themes → Tooltip → sonner `Toaster`)를 감쌉니다. 새 전역 프로바이더는 `src/components/providers/providers.tsx`에 추가합니다. 루트 레이아웃이 실패하면 `global-error.tsx`가 자체 `<html>`로 대신 렌더링됩니다(프로바이더·테마 없음).
+
+로고 모양은 `components/common/logo.tsx`의 `LogoMark` 한 곳에서 관리합니다(사이트 로고와 사이드바가 공용).
 
 ### 컴포넌트 계층 (위 계층만 아래 계층을 import)
 

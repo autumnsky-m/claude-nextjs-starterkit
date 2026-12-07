@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { siteConfig } from "@/config/site"
-import { cn } from "@/lib/utils"
+import { cn, isActivePath } from "@/lib/utils"
 
 /** 데스크톱 상단 메뉴 — 현재 페이지 메뉴를 강조 표시 (md 이상에서만 표시) */
 export function MainNav({ className }: { className?: string }) {
@@ -13,8 +13,7 @@ export function MainNav({ className }: { className?: string }) {
   return (
     <nav className={cn("hidden items-center gap-1 md:flex", className)}>
       {siteConfig.mainNav.map((item) => {
-        const isActive =
-          item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+        const isActive = isActivePath(pathname, item.href)
 
         return (
           <Link

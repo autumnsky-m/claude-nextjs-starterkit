@@ -1,0 +1,5 @@
+# .gitignore에 있는 파일(.next, node_modules 등)은 자동으로 제외됩니다.
+package-lock.json
+
+# 문서는 한글 표 정렬이 깨지지 않도록 포맷하지 않음
+*.md

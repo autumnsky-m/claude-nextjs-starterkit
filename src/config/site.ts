@@ -1,3 +1,5 @@
+import type { Route } from "next"
+
 /**
  * 사이트 전역 설정
  * 사이트 이름·설명·주소·메뉴를 이 파일 한 곳에서 관리합니다.
@@ -6,9 +8,8 @@
 
 export type NavItem = {
   title: string
-  href: string
-  /** 외부 링크 여부 (새 탭으로 열기) */
-  external?: boolean
+  /** 앱 내부 주소 — 존재하지 않는 페이지면 타입 오류 (typedRoutes) */
+  href: Route
 }
 
 export const siteConfig = {

@@ -1,4 +1,5 @@
 import { LayoutDashboard, type LucideIcon, Settings } from "lucide-react"
+import type { Route } from "next"
 
 /**
  * 대시보드 사이드바 메뉴 설정
@@ -10,7 +11,8 @@ import { LayoutDashboard, type LucideIcon, Settings } from "lucide-react"
 
 export type SidebarNavItem = {
   title: string
-  href: string
+  /** 앱 내부 주소 — 존재하지 않는 페이지면 타입 오류 (typedRoutes) */
+  href: Route
   icon: LucideIcon
   /** 메뉴 오른쪽에 표시할 배지 (예: 새 알림 수) */
   badge?: string
