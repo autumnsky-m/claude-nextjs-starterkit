@@ -86,7 +86,7 @@ export function OrdersDataTable({ data }: { data: Order[] }) {
   const pageCount = Math.max(table.getPageCount(), 1)
 
   return (
-    <Card id="orders">
+    <Card>
       <CardHeader>
         <CardTitle>최근 주문</CardTitle>
         <CardDescription>

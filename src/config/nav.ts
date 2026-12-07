@@ -1,14 +1,11 @@
-import {
-  LayoutDashboard,
-  type LucideIcon,
-  Settings,
-  ShoppingCart,
-  Users,
-} from "lucide-react"
+import { LayoutDashboard, type LucideIcon, Settings } from "lucide-react"
 
 /**
  * 대시보드 사이드바 메뉴 설정
  * 메뉴를 추가하려면 해당 그룹의 items 배열에 항목을 추가하세요.
+ * 예) { title: "주문", href: "/orders", icon: ShoppingCart, badge: "12" }
+ *     → 먼저 src/app/(dashboard)/orders/page.tsx 페이지를 만들고,
+ *       브레드크럼 이름은 아래 routeLabels에 추가합니다.
  */
 
 export type SidebarNavItem = {
@@ -27,11 +24,7 @@ export type SidebarNavGroup = {
 export const sidebarNav: SidebarNavGroup[] = [
   {
     label: "메인",
-    items: [
-      { title: "대시보드", href: "/dashboard", icon: LayoutDashboard },
-      { title: "주문", href: "/dashboard#orders", icon: ShoppingCart, badge: "12" },
-      { title: "고객", href: "/dashboard#customers", icon: Users },
-    ],
+    items: [{ title: "대시보드", href: "/dashboard", icon: LayoutDashboard }],
   },
   {
     label: "계정",
