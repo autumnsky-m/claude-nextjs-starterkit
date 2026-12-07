@@ -26,7 +26,11 @@ type CopyButtonProps = {
  * - 완료 아이콘 2초 후 원복: usehooks-ts `useTimeout`
  * - 결과 알림: sonner `toast`
  */
-export function CopyButton({ value, label = "복사", className }: CopyButtonProps) {
+export function CopyButton({
+  value,
+  label = "복사",
+  className,
+}: CopyButtonProps) {
   const [, copy] = useCopyToClipboard()
   const [copied, setCopied] = useState(false)
 

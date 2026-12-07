@@ -17,7 +17,9 @@ export default function NotFound() {
       </div>
       <div className="space-y-2">
         <p className="text-sm font-semibold text-muted-foreground">404</p>
-        <h1 className="text-2xl font-bold tracking-tight">페이지를 찾을 수 없습니다</h1>
+        <h1 className="text-2xl font-bold tracking-tight">
+          페이지를 찾을 수 없습니다
+        </h1>
         <p className="text-muted-foreground">
           주소가 잘못되었거나 페이지가 이동·삭제되었습니다.
         </p>

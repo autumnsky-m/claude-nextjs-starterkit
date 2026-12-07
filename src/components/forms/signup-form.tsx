@@ -55,10 +55,16 @@ export function SignupForm() {
     <Card>
       <CardHeader>
         <CardTitle className="text-xl">회원가입</CardTitle>
-        <CardDescription>몇 가지 정보만 입력하면 바로 시작할 수 있습니다.</CardDescription>
+        <CardDescription>
+          몇 가지 정보만 입력하면 바로 시작할 수 있습니다.
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        <form id="signup-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form
+          id="signup-form"
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+        >
           <FieldGroup>
             <Controller
               name="name"
@@ -73,7 +79,9 @@ export function SignupForm() {
                     autoComplete="name"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -91,7 +99,9 @@ export function SignupForm() {
                     autoComplete="email"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -110,8 +120,12 @@ export function SignupForm() {
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
-                  <FieldDescription>영문과 숫자를 포함해 8자 이상</FieldDescription>
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  <FieldDescription>
+                    영문과 숫자를 포함해 8자 이상
+                  </FieldDescription>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -120,7 +134,9 @@ export function SignupForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="signup-confirm">비밀번호 확인</FieldLabel>
+                  <FieldLabel htmlFor="signup-confirm">
+                    비밀번호 확인
+                  </FieldLabel>
                   <Input
                     {...field}
                     id="signup-confirm"
@@ -128,7 +144,9 @@ export function SignupForm() {
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -136,7 +154,10 @@ export function SignupForm() {
               name="terms"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+                <Field
+                  orientation="horizontal"
+                  data-invalid={fieldState.invalid}
+                >
                   <Checkbox
                     id="signup-terms"
                     name={field.name}
@@ -148,7 +169,9 @@ export function SignupForm() {
                     <FieldLabel htmlFor="signup-terms" className="font-normal">
                       이용약관 및 개인정보 처리방침에 동의합니다.
                     </FieldLabel>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </FieldContent>
                 </Field>
               )}
@@ -168,7 +191,10 @@ export function SignupForm() {
         </Button>
         <p className="text-sm text-muted-foreground">
           이미 계정이 있으신가요?{" "}
-          <Link href="/login" className="text-foreground underline-offset-4 hover:underline">
+          <Link
+            href="/login"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
             로그인
           </Link>
         </p>

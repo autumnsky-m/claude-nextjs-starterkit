@@ -129,17 +129,26 @@ toast.error("오류가 발생했습니다.")`}
         <Button variant="outline" onClick={() => toast("기본 알림입니다.")}>
           기본
         </Button>
-        <Button variant="outline" onClick={() => toast.success("저장했습니다.")}>
+        <Button
+          variant="outline"
+          onClick={() => toast.success("저장했습니다.")}
+        >
           성공
         </Button>
-        <Button variant="outline" onClick={() => toast.error("오류가 발생했습니다.")}>
+        <Button
+          variant="outline"
+          onClick={() => toast.error("오류가 발생했습니다.")}
+        >
           오류
         </Button>
         <Button
           variant="outline"
           onClick={() =>
             toast("메일을 보냈습니다.", {
-              action: { label: "실행 취소", onClick: () => toast("취소했습니다.") },
+              action: {
+                label: "실행 취소",
+                onClick: () => toast("취소했습니다."),
+              },
             })
           }
         >
@@ -158,18 +167,28 @@ toast.error("오류가 발생했습니다.")`}
 </Dialog>`}
       >
         <Dialog>
-          <DialogTrigger render={<Button variant="outline" />}>대화상자</DialogTrigger>
+          <DialogTrigger render={<Button variant="outline" />}>
+            대화상자
+          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>뉴스레터 구독</DialogTitle>
-              <DialogDescription>새 소식을 이메일로 받아보세요.</DialogDescription>
+              <DialogDescription>
+                새 소식을 이메일로 받아보세요.
+              </DialogDescription>
             </DialogHeader>
             <Field>
               <FieldLabel htmlFor="demo-email">이메일</FieldLabel>
-              <Input id="demo-email" type="email" placeholder="you@example.com" />
+              <Input
+                id="demo-email"
+                type="email"
+                placeholder="you@example.com"
+              />
             </Field>
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>취소</DialogClose>
+              <DialogClose render={<Button variant="outline" />}>
+                취소
+              </DialogClose>
               <DialogClose
                 render={<Button />}
                 onClick={() => toast.success("구독했습니다.")}
@@ -193,7 +212,9 @@ toast.error("오류가 발생했습니다.")`}
         </Popover>
 
         <Tooltip>
-          <TooltipTrigger render={<Button variant="outline" />}>툴팁</TooltipTrigger>
+          <TooltipTrigger render={<Button variant="outline" />}>
+            툴팁
+          </TooltipTrigger>
           <TooltipContent>마우스를 올리면 보이는 설명</TooltipContent>
         </Tooltip>
       </Demo>
@@ -240,10 +261,16 @@ toast.error("오류가 발생했습니다.")`}
             <TabsTrigger value="account">계정</TabsTrigger>
             <TabsTrigger value="password">비밀번호</TabsTrigger>
           </TabsList>
-          <TabsContent value="account" className="pt-2 text-sm text-muted-foreground">
+          <TabsContent
+            value="account"
+            className="pt-2 text-sm text-muted-foreground"
+          >
             계정 정보를 변경합니다.
           </TabsContent>
-          <TabsContent value="password" className="pt-2 text-sm text-muted-foreground">
+          <TabsContent
+            value="password"
+            className="pt-2 text-sm text-muted-foreground"
+          >
             비밀번호를 변경합니다.
           </TabsContent>
         </Tabs>

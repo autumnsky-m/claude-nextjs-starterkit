@@ -19,7 +19,10 @@ export default function DashboardPage() {
         title="대시보드"
         description="서비스 현황을 한눈에 확인하세요."
         actions={
-          <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
+          <Link
+            href="/settings"
+            className={buttonVariants({ variant: "outline" })}
+          >
             설정
           </Link>
         }

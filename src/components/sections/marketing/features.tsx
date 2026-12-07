@@ -26,12 +26,14 @@ const features: Feature[] = [
   {
     icon: LayoutTemplate,
     title: "3가지 레이아웃",
-    description: "소개용(헤더·푸터), 관리용(사이드바), 인증용(중앙 카드) 레이아웃을 제공합니다.",
+    description:
+      "소개용(헤더·푸터), 관리용(사이드바), 인증용(중앙 카드) 레이아웃을 제공합니다.",
   },
   {
     icon: Moon,
     title: "다크모드",
-    description: "next-themes로 라이트·다크·시스템 테마를 깜빡임 없이 전환합니다.",
+    description:
+      "next-themes로 라이트·다크·시스템 테마를 깜빡임 없이 전환합니다.",
   },
   {
     icon: FormInput,
@@ -51,7 +53,8 @@ const features: Feature[] = [
   {
     icon: Search,
     title: "SEO 기본 설정",
-    description: "메타데이터, Open Graph, robots.txt, sitemap.xml이 준비되어 있습니다.",
+    description:
+      "메타데이터, Open Graph, robots.txt, sitemap.xml이 준비되어 있습니다.",
   },
 ]
 

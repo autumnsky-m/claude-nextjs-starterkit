@@ -2,8 +2,14 @@ import { Section } from "@/components/common/section"
 import { Badge } from "@/components/ui/badge"
 
 const stack = [
-  { group: "프레임워크", items: ["Next.js 16 (App Router)", "React 19", "TypeScript"] },
-  { group: "스타일 · UI", items: ["Tailwind CSS 4", "shadcn/ui (Base UI)", "lucide-react"] },
+  {
+    group: "프레임워크",
+    items: ["Next.js 16 (App Router)", "React 19", "TypeScript"],
+  },
+  {
+    group: "스타일 · UI",
+    items: ["Tailwind CSS 4", "shadcn/ui (Base UI)", "lucide-react"],
+  },
   {
     group: "검증된 라이브러리",
     items: [

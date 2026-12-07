@@ -39,10 +39,30 @@ type StatsCardsProps = {
 /** 핵심 지표 카드 4개 (매출 · 고객 · 주문 · 전환율) */
 export function StatsCards({ stats }: StatsCardsProps) {
   const items: Stat[] = [
-    { label: "총 매출", value: formatCurrency(stats.revenue.value), change: stats.revenue.change, icon: DollarSign },
-    { label: "고객 수", value: formatNumber(stats.customers.value), change: stats.customers.change, icon: Users },
-    { label: "주문 수", value: formatNumber(stats.orders.value), change: stats.orders.change, icon: ShoppingCart },
-    { label: "전환율", value: `${stats.conversion.value}%`, change: stats.conversion.change, icon: Percent },
+    {
+      label: "총 매출",
+      value: formatCurrency(stats.revenue.value),
+      change: stats.revenue.change,
+      icon: DollarSign,
+    },
+    {
+      label: "고객 수",
+      value: formatNumber(stats.customers.value),
+      change: stats.customers.change,
+      icon: Users,
+    },
+    {
+      label: "주문 수",
+      value: formatNumber(stats.orders.value),
+      change: stats.orders.change,
+      icon: ShoppingCart,
+    },
+    {
+      label: "전환율",
+      value: `${stats.conversion.value}%`,
+      change: stats.conversion.change,
+      icon: Percent,
+    },
   ]
 
   return (
@@ -64,7 +84,9 @@ export function StatsCards({ stats }: StatsCardsProps) {
               <p
                 className={cn(
                   "flex items-center gap-1 text-xs",
-                  isUp ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
+                  isUp
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive"
                 )}
               >
                 <TrendIcon className="size-3.5" />

@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 export default function SettingsPage() {
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
-      <PageHeader title="설정" description="계정 정보와 알림 설정을 관리합니다." />
+      <PageHeader
+        title="설정"
+        description="계정 정보와 알림 설정을 관리합니다."
+      />
       <SettingsForm />
     </div>
   )

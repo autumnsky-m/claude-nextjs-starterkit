@@ -66,7 +66,9 @@ export function LoginForm() {
                     autoComplete="email"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -83,7 +85,9 @@ export function LoginForm() {
                     autoComplete="current-password"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -119,7 +123,10 @@ export function LoginForm() {
         </Button>
         <p className="text-sm text-muted-foreground">
           계정이 없으신가요?{" "}
-          <Link href="/signup" className="text-foreground underline-offset-4 hover:underline">
+          <Link
+            href="/signup"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
             회원가입
           </Link>
         </p>

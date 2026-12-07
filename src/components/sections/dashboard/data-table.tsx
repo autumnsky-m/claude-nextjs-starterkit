@@ -60,9 +60,12 @@ export function OrdersDataTable({ data }: { data: Order[] }) {
   const [search, setSearch] = useState("")
   const [debouncedSearch] = useDebounceValue(search, 300)
 
-  const [pageSize, setPageSize] = useLocalStorageState("orders-table:page-size", {
-    defaultValue: PAGE_SIZE_OPTIONS[0],
-  })
+  const [pageSize, setPageSize] = useLocalStorageState(
+    "orders-table:page-size",
+    {
+      defaultValue: PAGE_SIZE_OPTIONS[0],
+    }
+  )
   const [pageIndex, setPageIndex] = useState(0)
   const pagination: PaginationState = { pageIndex, pageSize }
 
@@ -161,7 +164,11 @@ export function OrdersDataTable({ data }: { data: Order[] }) {
                 value: size,
               }))}
             >
-              <SelectTrigger size="sm" className="w-20" aria-label="페이지당 행 수">
+              <SelectTrigger
+                size="sm"
+                className="w-20"
+                aria-label="페이지당 행 수"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

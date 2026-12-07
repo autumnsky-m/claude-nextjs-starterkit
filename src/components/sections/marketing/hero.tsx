@@ -26,8 +26,8 @@ export function Hero() {
           <br className="hidden sm:block" /> 웹 서비스로 만드세요
         </h1>
         <p className="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">
-          {siteConfig.description}. 레이아웃, 다크모드, 폼 검증, 데이터 테이블까지
-          미리 준비되어 있어 바로 기능 개발을 시작할 수 있습니다.
+          {siteConfig.description}. 레이아웃, 다크모드, 폼 검증, 데이터
+          테이블까지 미리 준비되어 있어 바로 기능 개발을 시작할 수 있습니다.
         </p>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>

@@ -85,11 +85,17 @@ export function SettingsForm() {
 
   return (
     <div className="grid gap-6">
-      <form id="settings-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+      <form
+        id="settings-form"
+        onSubmit={form.handleSubmit(onSubmit)}
+        noValidate
+      >
         <Card>
           <CardHeader>
             <CardTitle>프로필</CardTitle>
-            <CardDescription>다른 사용자에게 보이는 정보입니다.</CardDescription>
+            <CardDescription>
+              다른 사용자에게 보이는 정보입니다.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup>
@@ -106,7 +112,9 @@ export function SettingsForm() {
                         autoComplete="name"
                         aria-invalid={fieldState.invalid}
                       />
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
                     </Field>
                   )}
                 />
@@ -123,7 +131,9 @@ export function SettingsForm() {
                         autoComplete="email"
                         aria-invalid={fieldState.invalid}
                       />
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
                     </Field>
                   )}
                 />
@@ -144,7 +154,9 @@ export function SettingsForm() {
                     <FieldDescription className="text-right tabular-nums">
                       {field.value.length}/{BIO_MAX}
                     </FieldDescription>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -155,7 +167,10 @@ export function SettingsForm() {
                 name="language"
                 control={form.control}
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid} className="md:max-w-xs">
+                  <Field
+                    data-invalid={fieldState.invalid}
+                    className="md:max-w-xs"
+                  >
                     <FieldLabel htmlFor="settings-language">언어</FieldLabel>
                     <Select
                       name={field.name}
@@ -178,7 +193,9 @@ export function SettingsForm() {
                         ))}
                       </SelectContent>
                     </Select>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -196,18 +213,28 @@ export function SettingsForm() {
                       className="grid gap-3 md:grid-cols-3"
                     >
                       {planOptions.map((option) => (
-                        <FieldLabel key={option.value} htmlFor={`plan-${option.value}`}>
+                        <FieldLabel
+                          key={option.value}
+                          htmlFor={`plan-${option.value}`}
+                        >
                           <Field orientation="horizontal">
                             <FieldContent>
                               <FieldTitle>{option.label}</FieldTitle>
-                              <FieldDescription>{option.description}</FieldDescription>
+                              <FieldDescription>
+                                {option.description}
+                              </FieldDescription>
                             </FieldContent>
-                            <RadioGroupItem value={option.value} id={`plan-${option.value}`} />
+                            <RadioGroupItem
+                              value={option.value}
+                              id={`plan-${option.value}`}
+                            />
                           </Field>
                         </FieldLabel>
                       ))}
                     </RadioGroup>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -220,8 +247,12 @@ export function SettingsForm() {
                 render={({ field }) => (
                   <Field orientation="horizontal">
                     <FieldContent>
-                      <FieldLabel htmlFor="settings-email-noti">이메일 알림</FieldLabel>
-                      <FieldDescription>주문·계정 관련 중요 알림을 받습니다.</FieldDescription>
+                      <FieldLabel htmlFor="settings-email-noti">
+                        이메일 알림
+                      </FieldLabel>
+                      <FieldDescription>
+                        주문·계정 관련 중요 알림을 받습니다.
+                      </FieldDescription>
                     </FieldContent>
                     <Switch
                       id="settings-email-noti"
@@ -238,8 +269,12 @@ export function SettingsForm() {
                 render={({ field }) => (
                   <Field orientation="horizontal">
                     <FieldContent>
-                      <FieldLabel htmlFor="settings-marketing">마케팅 정보 수신</FieldLabel>
-                      <FieldDescription>새 기능과 이벤트 소식을 받습니다.</FieldDescription>
+                      <FieldLabel htmlFor="settings-marketing">
+                        마케팅 정보 수신
+                      </FieldLabel>
+                      <FieldDescription>
+                        새 기능과 이벤트 소식을 받습니다.
+                      </FieldDescription>
                     </FieldContent>
                     <Switch
                       id="settings-marketing"
@@ -278,7 +313,10 @@ export function SettingsForm() {
           </CardDescription>
         </CardHeader>
         <CardFooter className="justify-end">
-          <AlertDialog open={deleteDialog.value} onOpenChange={deleteDialog.setValue}>
+          <AlertDialog
+            open={deleteDialog.value}
+            onOpenChange={deleteDialog.setValue}
+          >
             <AlertDialogTrigger render={<Button variant="destructive" />}>
               계정 삭제
             </AlertDialogTrigger>
@@ -289,7 +327,8 @@ export function SettingsForm() {
                   정말 삭제하시겠습니까?
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  이 작업은 되돌릴 수 없습니다. 계정과 관련된 모든 데이터가 삭제됩니다.
+                  이 작업은 되돌릴 수 없습니다. 계정과 관련된 모든 데이터가
+                  삭제됩니다.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

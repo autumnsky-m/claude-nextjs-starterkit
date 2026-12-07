@@ -24,10 +24,27 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
 }
 
 const names = [
-  "김민준", "이서연", "박도윤", "최지우", "정하준", "강서아",
-  "조은우", "윤지안", "장시우", "임하은", "한유준", "오수아",
+  "김민준",
+  "이서연",
+  "박도윤",
+  "최지우",
+  "정하준",
+  "강서아",
+  "조은우",
+  "윤지안",
+  "장시우",
+  "임하은",
+  "한유준",
+  "오수아",
 ]
-const statuses: OrderStatus[] = ["paid", "shipped", "pending", "paid", "cancelled", "shipped"]
+const statuses: OrderStatus[] = [
+  "paid",
+  "shipped",
+  "pending",
+  "paid",
+  "cancelled",
+  "shipped",
+]
 
 export const orders: Order[] = Array.from({ length: 48 }, (_, i) => {
   const name = names[i % names.length]

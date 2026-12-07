@@ -28,7 +28,9 @@ export default function ErrorPage({
         <TriangleAlert className="size-7 text-destructive" />
       </div>
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">문제가 발생했습니다</h1>
+        <h1 className="text-2xl font-bold tracking-tight">
+          문제가 발생했습니다
+        </h1>
         <p className="text-muted-foreground">
           일시적인 오류일 수 있습니다. 잠시 후 다시 시도해 주세요.
         </p>

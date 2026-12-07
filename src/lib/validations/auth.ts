@@ -33,9 +33,7 @@ export const signupSchema = z
       "영문과 숫자를 모두 포함해야 합니다."
     ),
     confirmPassword: z.string().min(1, "비밀번호를 한 번 더 입력해 주세요."),
-    terms: z
-      .boolean()
-      .refine((value) => value, "이용약관에 동의해 주세요."),
+    terms: z.boolean().refine((value) => value, "이용약관에 동의해 주세요."),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "비밀번호가 일치하지 않습니다.",

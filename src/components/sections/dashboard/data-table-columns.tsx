@@ -63,7 +63,8 @@ function SortableHeader({
   sorted: false | "asc" | "desc"
   onClick?: (event: unknown) => void
 }) {
-  const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown
+  const Icon =
+    sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown
 
   return (
     <Button variant="ghost" size="sm" className="-ml-2.5" onClick={onClick}>

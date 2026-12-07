@@ -53,7 +53,8 @@ export function Cta() {
             지금 바로 시작해 보세요
           </h2>
           <p className="max-w-xl text-pretty opacity-80">
-            대시보드와 폼 예제를 둘러보고, 필요한 부분만 남겨서 내 서비스로 바꾸면 됩니다.
+            대시보드와 폼 예제를 둘러보고, 필요한 부분만 남겨서 내 서비스로
+            바꾸면 됩니다.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
