@@ -17,6 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { sidebarNav } from "@/config/nav"
 import { siteConfig } from "@/config/site"
@@ -31,6 +32,8 @@ import { UserNav } from "./user-nav"
  */
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
+  // 모바일 서랍은 레이아웃이 유지돼 이동 후에도 열려 있으므로, 메뉴를 누르면 직접 닫음
+  const { setOpenMobile } = useSidebar()
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -60,6 +63,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       isActive={pathname === item.href}
                       tooltip={item.title}
                       render={<Link href={item.href} />}
+                      onClick={() => setOpenMobile(false)}
                     >
                       <item.icon />
                       <span>{item.title}</span>

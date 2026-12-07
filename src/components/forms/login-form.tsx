@@ -75,15 +75,7 @@ export function LoginForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <div className="flex items-center justify-between">
-                    <FieldLabel htmlFor="login-password">비밀번호</FieldLabel>
-                    <Link
-                      href="#"
-                      className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-                    >
-                      비밀번호 찾기
-                    </Link>
-                  </div>
+                  <FieldLabel htmlFor="login-password">비밀번호</FieldLabel>
                   <Input
                     {...field}
                     id="login-password"

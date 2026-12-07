@@ -98,6 +98,8 @@ export function SignupForm() {
             <Controller
               name="password"
               control={form.control}
+              // 비밀번호를 바꾸면 "비밀번호 확인"도 다시 검사해 일치 여부를 바로 반영
+              rules={{ deps: "confirmPassword" }}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="signup-password">비밀번호</FieldLabel>

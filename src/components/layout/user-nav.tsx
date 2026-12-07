@@ -26,7 +26,13 @@ const user = {
 /** 사이드바 하단 사용자 메뉴 (프로필 / 설정 / 로그아웃) */
 export function UserNav() {
   const router = useRouter()
-  const { isMobile } = useSidebar()
+  const { isMobile, setOpenMobile } = useSidebar()
+
+  /** 페이지 이동 + 모바일 서랍 닫기 (레이아웃이 유지돼 서랍이 열린 채로 남는 것 방지) */
+  function navigate(href: string) {
+    setOpenMobile(false)
+    router.push(href)
+  }
 
   return (
     <DropdownMenu>
@@ -60,11 +66,11 @@ export function UserNav() {
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>내 계정</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => router.push("/settings")}>
+          <DropdownMenuItem onClick={() => navigate("/settings")}>
             <User />
             프로필
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => router.push("/settings")}>
+          <DropdownMenuItem onClick={() => navigate("/settings")}>
             <Settings />
             설정
           </DropdownMenuItem>

@@ -79,7 +79,9 @@ export const orderColumns = columnHelper.columns([
     cell: (info) => <span className="font-medium">{info.getValue()}</span>,
     sortFn: "alphanumeric",
   }),
-  columnHelper.accessor("customer", {
+  // 값은 "이름 이메일"로 묶어 전체 검색이 이메일에도 걸리게 하고, 화면은 row.original로 그립니다.
+  columnHelper.accessor((row) => `${row.customer} ${row.email}`, {
+    id: "customer",
     header: ({ column }) => (
       <SortableHeader
         title="고객"

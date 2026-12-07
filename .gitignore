@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright MCP 기록 (스냅샷·스크린샷·콘솔 로그)
+/.playwright-mcp/
