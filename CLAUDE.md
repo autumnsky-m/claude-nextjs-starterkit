@@ -23,6 +23,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 포맷: 세미콜론 없음, 큰따옴표, `trailingComma: es5`. `prettier-plugin-tailwindcss`가 `className`과 `cn()`·`cva()` 안의 클래스를 정렬합니다. 마크다운은 포맷 대상에서 제외. 줄바꿈은 `.gitattributes`로 LF 고정.
 - 환경 변수는 `.env.example`에 설명과 함께 추가합니다(`.gitignore`가 이 파일만 예외로 허용).
 
+### 코드 리뷰 (구현 완료 후 필수)
+
+코드 구현·수정을 마치고 위 검증 순서를 통과하면 `code-reviewer` 서브에이전트(`.claude/agents/code-reviewer.md`)를 실행해 변경분을 검토합니다. 문서·설정만 바뀐 경우는 생략합니다.
+
+- 🔴 Critical 항목은 수정한 뒤 다시 검증합니다.
+- 사용자에게는 Critical·Warning 건수, 수정한 항목, 남겨 둔 항목과 그 이유를 보고합니다.
+
 ## 버전 주의 (학습 데이터와 다름)
 
 - **Next.js 16.5 / React 19.3**: 코드 작성 전 `node_modules/next/dist/docs/`의 해당 가이드를 먼저 읽습니다.
