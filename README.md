@@ -51,6 +51,27 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | 배포 주소. 메타데이터(OG) · sitemap · robots의 기준이 됩니다. **비워 두면 `localhost:3000`으로 나가므로 배포 전 꼭 설정하세요.** |
 
+### Claude Code MCP 서버
+
+`.mcp.json`에 등록된 MCP 서버는 이 폴더에서 Claude Code를 처음 실행할 때 사용 승인을 묻습니다.
+
+| 서버 | 용도 |
+|---|---|
+| `playwright` | 브라우저를 띄워 화면 동작 확인 |
+| `context7` | 라이브러리 최신 문서 조회 (API 키 필요) |
+| `sequential-thinking` | 복잡한 문제를 단계별로 나눠 생각 |
+| `shadcn` | shadcn 컴포넌트 검색·추가 명령 안내 |
+
+**Context7 API 키 설정**: `.mcp.json`에는 키 대신 `${CONTEXT7_API_KEY}`만 적혀 있고, Claude Code가 실행될 때 **OS 환경 변수**에서 값을 읽어 채웁니다(`.env.local`은 읽지 않습니다).
+
+1. [context7.com/dashboard](https://context7.com/dashboard)에서 API 키(`ctx7sk-`로 시작)를 발급합니다.
+2. 사용자 환경 변수 `CONTEXT7_API_KEY`에 키를 등록합니다.
+   - Windows(PowerShell): `[Environment]::SetEnvironmentVariable("CONTEXT7_API_KEY", "ctx7sk-...", "User")`
+   - macOS·Linux: `~/.zshrc` 또는 `~/.bashrc`에 `export CONTEXT7_API_KEY="ctx7sk-..."` 추가
+3. 터미널과 에디터를 모두 닫았다가 다시 열고 Claude Code를 실행한 뒤 `/mcp`에서 `context7`이 연결됐는지 확인합니다.
+
+키를 `.mcp.json`에 직접 적으면 git에 올라가 다른 사람이 볼 수 있으니 직접 적지 마세요.
+
 ### Claude Code Slack 알림 (선택)
 
 Claude Code가 **권한을 요청하며 기다릴 때**와 **작업(응답)을 마쳤을 때** Slack으로 알림을 보냅니다. `.claude/settings.json`의 훅이 `.claude/hooks/slack-notify.mjs`를 실행하는 방식이며, 웹훅 URL을 설정하지 않으면 아무 동작도 하지 않습니다.
