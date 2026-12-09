@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Claude Code 개인 설정 (Context7 API 키 등 비밀 값 포함)
+/.claude/settings.local.json
+
 # vercel
 .vercel
 

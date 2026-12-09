@@ -62,15 +62,24 @@ npm run dev                  # http://localhost:3000
 | `sequential-thinking` | 복잡한 문제를 단계별로 나눠 생각 |
 | `shadcn` | shadcn 컴포넌트 검색·추가 명령 안내 |
 
-**Context7 API 키 설정**: `.mcp.json`에는 키 대신 `${CONTEXT7_API_KEY}`만 적혀 있고, Claude Code가 실행될 때 **OS 환경 변수**에서 값을 읽어 채웁니다(`.env.local`은 읽지 않습니다).
+**Context7 API 키 설정**: `.mcp.json`에는 키 대신 `${CONTEXT7_API_KEY}`만 적혀 있고, 실행할 때 Claude Code가 이 자리를 채웁니다. Claude Code는 `.env`·`.env.local`을 읽지 않으므로, 키는 git에 올라가지 않는 Claude Code 개인 설정 파일 `.claude/settings.local.json`에 넣습니다.
 
 1. [context7.com/dashboard](https://context7.com/dashboard)에서 API 키(`ctx7sk-`로 시작)를 발급합니다.
-2. 사용자 환경 변수 `CONTEXT7_API_KEY`에 키를 등록합니다.
-   - Windows(PowerShell): `[Environment]::SetEnvironmentVariable("CONTEXT7_API_KEY", "ctx7sk-...", "User")`
-   - macOS·Linux: `~/.zshrc` 또는 `~/.bashrc`에 `export CONTEXT7_API_KEY="ctx7sk-..."` 추가
-3. 터미널과 에디터를 모두 닫았다가 다시 열고 Claude Code를 실행한 뒤 `/mcp`에서 `context7`이 연결됐는지 확인합니다.
+2. `.claude/settings.local.json`(없으면 새로 만듦)에 `env` 항목을 추가합니다. 파일에 다른 설정이 있으면 그대로 두고 `env`만 추가하세요.
 
-키를 `.mcp.json`에 직접 적으면 git에 올라가 다른 사람이 볼 수 있으니 직접 적지 마세요.
+   ```json
+   {
+     "env": {
+       "CONTEXT7_API_KEY": "ctx7sk-..."
+     }
+   }
+   ```
+
+3. Claude Code를 다시 시작하고 `/mcp`에서 `context7`이 연결됐는지 확인합니다.
+
+- `claude mcp list`에 `Missing environment variables: CONTEXT7_API_KEY` 경고가 나와도 위처럼 넣었다면 실제 조회는 정상입니다. 이 점검이 `settings.local.json` 값을 보지 않아서 생기는 경고입니다.
+- 키가 틀리거나 비어 있어도 `/mcp`에는 연결됨으로 보이고, 문서를 조회할 때 `Invalid API key` 오류가 납니다.
+- 키를 `.mcp.json`에 직접 적으면 git에 올라가 다른 사람이 볼 수 있으니 직접 적지 마세요.
 
 ### Claude Code Slack 알림 (선택)
 
