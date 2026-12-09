@@ -32,8 +32,22 @@ import { parseEnv } from "node:util"
 const SCRIPT_NAME = "slack-notify.mjs"
 const REQUEST_TIMEOUT_MS = 5000
 const WATCHDOG_MS = 10_000
-const MAX_MESSAGE_LENGTH = 500
+const MAX_BODY_LENGTH = 3000 // 본문 최대 글자 수 (Slack markdown 블록 한도 12,000자)
+const PREVIEW_LENGTH = 150 // 알림창 미리보기 글자 수
 const SETTING_KEYS = ["SLACK_WEBHOOK_URL", "SLACK_MENTION_USER_ID"]
+
+// 권한 요청 알림에 표시할 도구 설명
+const TOOL_LABELS = {
+  Bash: "터미널 명령 실행",
+  PowerShell: "PowerShell 명령 실행",
+  Edit: "파일 수정",
+  MultiEdit: "파일 수정",
+  Write: "파일 작성",
+  Read: "파일 읽기",
+  NotebookEdit: "노트북 수정",
+  WebFetch: "웹 페이지 읽기",
+  WebSearch: "웹 검색",
+}
 
 const args = process.argv.slice(2)
 const isDryRun = args.includes("--dry-run")
@@ -139,37 +153,151 @@ function isHandledByProjectHook(projectDir) {
   }
 }
 
-/** 훅 입력으로 Slack 메시지 본문(text)을 만듭니다. */
-function buildText(input, projectDir, mentionId) {
+/** 도구 이름을 알기 쉬운 한국어 설명으로 바꿉니다. */
+function describeTool(toolName) {
+  const mcp = /^mcp__(.+?)__(.+)$/.exec(toolName)
+  if (mcp) return `외부 도구(${mcp[1]})`
+  return Object.hasOwn(TOOL_LABELS, toolName)
+    ? `${TOOL_LABELS[toolName]}(${toolName})`
+    : toolName
+}
+
+/** Claude Code가 넘겨주는 영어 권한 알림 문구를 한국어로 바꿉니다. */
+function translatePermissionMessage(message) {
+  const text = message.trim()
+
+  const toolMatch = /needs your permission to use (.+?)\.?$/i.exec(text)
+  if (toolMatch)
+    return `${describeTool(toolMatch[1].trim())} 권한을 요청합니다.`
+
+  if (/approval for (the |your )?plan/i.test(text)) {
+    return "계획 승인을 기다리고 있습니다."
+  }
+
+  // 처음 보는 문구는 정보가 빠지지 않도록 원문을 함께 보냄
+  return text
+    ? `권한 확인을 기다리고 있습니다.\n원문: ${text}`
+    : "권한 확인을 기다리고 있습니다."
+}
+
+/**
+ * 마크다운을 글자 단위로 자릅니다.
+ * 가능하면 줄 단위로 자르고, 코드 블록 중간에서 잘리면 닫아 줘 화면이 깨지지 않게 합니다.
+ */
+function truncateMarkdown(text, maxLength) {
+  const chars = Array.from(text.trim())
+  if (chars.length <= maxLength) return chars.join("")
+
+  let cut = chars.slice(0, maxLength).join("")
+  const lastNewline = cut.lastIndexOf("\n")
+  if (lastNewline > cut.length / 2) cut = cut.slice(0, lastNewline)
+
+  // 줄 전체가 코드 펜스인 줄만 셈 (한 줄에서 열고 닫는 ```a```는 제외, ~~~ 펜스는 지원 안 함)
+  const fenceCount = (cut.match(/^[ \t]*```[^`\n]*$/gm) ?? []).length
+  if (fenceCount % 2 === 1) cut += "\n```"
+
+  return `${cut.trimEnd()}\n\n_…(이하 생략)_`
+}
+
+/** 알림창 미리보기용으로 마크다운 기호를 걷어낸 한 줄을 만듭니다. */
+function toPlainPreview(markdown, maxLength) {
+  const plain = markdown
+    .replace(/```[\s\S]*?(```|$)/g, " ") // 코드 블록
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}[-:| \t]*$/gm, " ") // 표 구분선·가로줄
+    .replace(/!?\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1") // [글자](주소) → 글자
+    .replace(/\*\*|~~|`/g, "") // 굵게·취소선·코드 표시 (__는 파일명 등에 쓰여 남김)
+    .replace(
+      /^[ \t]{0,3}(#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+(\[[ xX]\][ \t]+)?|\d+\.[ \t]+)/gm,
+      ""
+    ) // 제목·인용·목록
+    .replace(/\|/g, " ") // 표 칸
+    .replace(/\s+/g, " ")
+    .trim()
+  return truncate(plain, maxLength)
+}
+
+const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b)
+
+/**
+ * 답변 내용 때문에 다른 사람이 멘션되지 않게 합니다.
+ * - <!channel>·<!here>·<!everyone> → 평범한 @channel 글자
+ * - 그 밖의 <!…>(그룹), <@…>(사용자), <#…>(채널) → '<' 뒤에 보이지 않는 공백을 넣어 멘션 문법을 끊음
+ */
+function neutralizeMentions(text) {
+  return text
+    .replace(/<!(channel|here|everyone)[^>]*>/gi, "@$1")
+    .replace(/<(?=[!@#])/g, `<${ZERO_WIDTH_SPACE}`)
+}
+
+/**
+ * 훅 입력으로 Slack 메시지를 만듭니다.
+ * - payload: 제목(section·mrkdwn) + 본문(markdown 블록 — 표준 마크다운을 Slack이 그대로 렌더링)
+ * - fallbackPayload: Slack이 블록을 거절할 때 다시 보낼 기본 text 형식
+ */
+function buildMessages(input, projectDir, mentionId) {
   const project = escapeSlack(basename(projectDir || "") || "Claude Code")
   const event = toText(input.hook_event_name)
 
-  let header
+  let icon
+  let title
   let body
 
   if (
     event === "Notification" &&
     input.notification_type === "permission_prompt"
   ) {
-    header = `🔐 *[${project}] 권한 요청*`
-    body = toText(input.message)
+    icon = "🔐"
+    title = "권한 요청"
+    body = translatePermissionMessage(toText(input.message))
   } else if (event === "Stop") {
-    header = `✅ *[${project}] 작업 완료*`
+    icon = "✅"
+    title = "작업 완료"
     body = toText(input.last_assistant_message)
   } else {
-    const title = toText(input.title) || event || "알림"
-    header = `🔔 *[${project}] ${escapeSlack(title)}*`
+    icon = "🔔"
+    title = escapeSlack(truncate(toText(input.title) || event || "알림", 100))
     body = toText(input.message)
   }
 
   // 멤버 ID 형식(U·W로 시작하는 영문 대문자+숫자)일 때만 멘션을 붙임
-  if (mentionId && /^[UW][A-Z0-9]+$/.test(mentionId)) {
-    header = `<@${mentionId}> ${header}`
-  }
+  const mention =
+    mentionId && /^[UW][A-Z0-9]+$/.test(mentionId) ? `<@${mentionId}> ` : ""
+  const header = `${mention}${icon} *[${project}] ${title}*`
 
-  const lines = [header]
-  if (body.trim()) lines.push(escapeSlack(truncate(body, MAX_MESSAGE_LENGTH)))
-  return lines.join("\n")
+  const markdownBody = body.trim()
+    ? neutralizeMentions(truncateMarkdown(body, MAX_BODY_LENGTH))
+    : ""
+  const preview = body.trim() ? toPlainPreview(body, PREVIEW_LENGTH) : ""
+
+  const common = { unfurl_links: false, unfurl_media: false }
+
+  const blocks = [{ type: "section", text: { type: "mrkdwn", text: header } }]
+  if (markdownBody) blocks.push({ type: "markdown", text: markdownBody })
+
+  return {
+    payload: {
+      // blocks를 쓰면 text는 데스크톱·모바일 알림창 미리보기에 쓰입니다.
+      text: `${mention}${icon} [${project}] ${title}${
+        preview ? ` — ${escapeSlack(preview)}` : ""
+      }`,
+      blocks,
+      ...common,
+    },
+    fallbackPayload: {
+      text: markdownBody ? `${header}\n${escapeSlack(markdownBody)}` : header,
+      ...common,
+    },
+  }
+}
+
+/** Slack 웹훅으로 JSON을 보냅니다. */
+function postToSlack(url, payload) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  })
 }
 
 async function main() {
@@ -182,13 +310,11 @@ async function main() {
   const settings = loadSettings(projectDir)
   webhookUrlForMask = settings.SLACK_WEBHOOK_URL
 
-  const payload = {
-    // 알림창 미리보기에는 최상위 text가 표시됩니다.
-    text: buildText(input, projectDir, settings.SLACK_MENTION_USER_ID),
-    // 답변 속 링크가 미리보기로 펼쳐지지 않게 함
-    unfurl_links: false,
-    unfurl_media: false,
-  }
+  const { payload, fallbackPayload } = buildMessages(
+    input,
+    projectDir,
+    settings.SLACK_MENTION_USER_ID
+  )
 
   if (isDryRun) {
     console.log(JSON.stringify(payload, null, 2))
@@ -212,12 +338,15 @@ async function main() {
     return
   }
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  })
+  let response = await postToSlack(url, payload)
+
+  // 블록 형식을 거절하면(400 invalid_blocks 등) 기본 text 형식으로 한 번 더 보내 알림이 빠지지 않게 함
+  if (response.status === 400) {
+    console.error(
+      `[slack-notify] 블록 형식 거절(${await response.text()}) — 기본 형식으로 다시 보냅니다.`
+    )
+    response = await postToSlack(url, fallbackPayload)
+  }
 
   if (!response.ok) {
     console.error(
