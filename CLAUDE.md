@@ -22,6 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 테스트: Vitest, `node` 환경, 대상 옆에 `*.test.ts`(`vitest.config.mts`의 `include: src/**/*.test.{ts,tsx}`). 컴포넌트 렌더링 테스트 도구(jsdom·Testing Library)는 아직 없습니다.
 - 포맷: 세미콜론 없음, 큰따옴표, `trailingComma: es5`. `prettier-plugin-tailwindcss`가 `className`과 `cn()`·`cva()` 안의 클래스를 정렬합니다. 마크다운은 포맷 대상에서 제외. 줄바꿈은 `.gitattributes`로 LF 고정.
 - 환경 변수는 `.env.example`에 설명과 함께 추가합니다(`.gitignore`가 이 파일만 예외로 허용).
+- Claude Code 훅: `.claude/settings.json`의 `Notification`(permission_prompt)·`Stop` 훅이 `.claude/hooks/slack-notify.mjs`로 Slack 알림을 보냅니다. `SLACK_WEBHOOK_URL`은 OS 환경 변수 → `.env.local` → `.env` → `~/.claude/.env` 순으로 찾고, 없으면 아무 동작도 하지 않습니다. Next.js 앱은 이 값을 쓰지 않습니다(사용법은 README).
 
 ### 코드 리뷰 (구현 완료 후 필수)
 
